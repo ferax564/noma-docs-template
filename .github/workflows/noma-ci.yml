@@ -1,0 +1,64 @@
+name: Noma docs CI
+
+# Two jobs:
+#   validate — every PR touching docs/ gets `noma check` + a rendered HTML
+#              artifact uploaded for review.
+#   proof    — when a PR also changes patches/proposed-ops.json, the ops are
+#              simulated against the BASE branch's document and the proof
+#              summary is posted as a PR comment. The job fails if the
+#              simulated post-patch document does not validate, so unsafe
+#              agent edits never reach the merge button.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'patches/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and render docs
+        uses: ferax564/noma@main
+        with:
+          input: docs/project.noma
+          to: html
+          output: project.html
+          cli-package: '@ferax564/noma-cli@latest'
+          artifact-name: rendered-docs
+
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/checkout@v4
+        with:
+          path: head
+      - name: Check whether this PR proposes patch ops
+        id: ops
+        run: |
+          if [ -f head/patches/proposed-ops.json ]; then
+            cp head/patches/proposed-ops.json base/proposed-ops.json
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prove the patch is safe before merge
+        if: steps.ops.outputs.present == 'true'
+        uses: ferax564/noma@main
+        with:
+          mode: proof
+          input: base/docs/project.noma
+          ops: base/proposed-ops.json
+          cli-package: '@ferax564/noma-cli@latest'
+          comment-pr: 'true'
+          artifact-name: noma-proof

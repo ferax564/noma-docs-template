@@ -1,0 +1,62 @@
+---
+title: Project Knowledge Base
+owner: your-team
+status: living
+---
+
+# Project Knowledge Base
+
+This document is maintained by humans **and** AI agents. Every block below has a
+stable ID. Agents edit by submitting block-level patch operations — never by
+rewriting the file — and CI proves every patch is safe before it merges.
+
+## Overview {id="overview"}
+
+Describe what this project does, for whom, and why it exists. Keep this section
+current: the freshness check in CI will flag it when it goes stale.
+
+::callout{id="how-to-edit" variant="info"}
+**Agents:** list block IDs with `noma ids docs/project.noma`, then submit patch
+ops against those IDs. See `AGENTS.md` in the repo root for the full protocol.
+::
+
+## Architecture {id="architecture"}
+
+Summarize the system's moving parts here.
+
+::table{id="components" align="l,l,l"}
+| Component | Responsibility | Owner |
+| api | Serves the public REST surface | @you |
+| worker | Background jobs and scheduled syncs | @you |
+::
+
+## Decisions {id="decisions"}
+
+::decision{id="decision-0001" status="accepted" date="2026-06-10"}
+Use Noma for this knowledge base so agents can patch individual blocks with
+proof-before-apply instead of rewriting whole files.
+::
+
+## Claims and Evidence {id="claims"}
+
+::claim{id="claim-docs-drift" confidence=0.8}
+Documentation drifts because updating it is manual and unverified.
+::
+
+::evidence{id="evidence-docs-drift" for="claim-docs-drift"}
+The last three incidents each involved a runbook step that no longer matched
+production behavior.
+::
+
+## Open Questions {id="open-questions"}
+
+::open_question{id="q-release-cadence"}
+Should the release cadence move from weekly to continuous?
+::
+
+## Agent Tasks {id="agent-tasks"}
+
+::agent_task{id="task-refresh-architecture" scope="docs/project.noma#architecture" status="open"}
+Re-verify the Architecture section against the current codebase once per week.
+Patch only blocks whose content is out of date, with one op per block.
+::
