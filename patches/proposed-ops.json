@@ -1,0 +1,13 @@
+[
+  {
+    "op": "update_attribute",
+    "id": "decision-0001",
+    "key": "status",
+    "value": "superseded"
+  },
+  {
+    "op": "replace_body",
+    "id": "q-release-cadence",
+    "content": "Should the release cadence move from weekly to continuous?\nLeaning continuous after the deploy-pipeline hardening shipped."
+  }
+]
